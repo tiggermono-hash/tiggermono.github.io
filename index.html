@@ -26,7 +26,7 @@
     }
     .header {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
     .badge {
       display: inline-block;
@@ -46,12 +46,30 @@
       font-size: 13px;
       color: #6b7280;
     }
+
+    /* 모바일 접속 시 자동으로 표시되는 안내 상자 */
+    .mobile-notice {
+      display: none;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
     .item {
       border: 1px solid #e5e7eb;
       border-radius: 14px;
       padding: 14px 16px;
       margin-bottom: 12px;
       background: #fafafa;
+    }
+    .item.priority-mobile {
+      border-color: #93c5fd;
+      background: #f8fbff;
     }
     .item-title {
       font-size: 15px;
@@ -95,6 +113,34 @@
       line-height: 1.55;
       color: #4b5563;
     }
+
+    /* 모바일 기기/좁은 화면 전용 스타일 */
+    body.is-mobile {
+      padding: 14px;
+      align-items: flex-start;
+      background: #eef2f7;
+    }
+    body.is-mobile .mobile-notice {
+      display: block;
+    }
+    body.is-mobile .card {
+      padding: 24px 18px;
+      border-radius: 18px;
+    }
+    body.is-mobile .btn {
+      padding: 14px 16px;
+      font-size: 15px;
+    }
+    @media (max-width: 600px) {
+      body {
+        padding: 14px;
+        align-items: flex-start;
+      }
+      .btn {
+        padding: 13px 16px;
+        font-size: 15px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -102,35 +148,41 @@
     <div class="header">
       <span class="badge">배포 파일 모음</span>
       <h1>출퇴근 기록 관리</h1>
-      <p class="sub">필요한 설치 파일 및 도구를 선택해 내려받으세요</p>
+      <p class="sub" id="sub-text">필요한 설치 파일 및 도구를 선택해 내려받으세요</p>
     </div>
 
-    <!-- 1. 출퇴근동기화.exe -->
-    <section class="item">
-      <div class="item-title">출퇴근동기화.exe</div>
-      <div class="item-desc">PC용 동기화 프로그램 · 대용량 파일 권장(Wi-Fi)</div>
-      <a class="btn" href="https://www.dropbox.com/scl/fi/85hthlkwa9tztnlappvgw/.exe?rlkey=j9e07jmdq8e9c5ybborf3gw3w&st=vd1y1nhj&dl=1">
-        출퇴근동기화.exe 다운로드
-      </a>
-    </section>
+    <div class="mobile-notice" id="mobile-notice">
+      <strong>모바일 화면 모드</strong> · 스마트폰용 <strong>출퇴근관리.apk</strong>를 최상단에 배치했습니다.
+    </div>
 
-    <!-- 2. 출퇴근기록 라이센스생성기.html -->
-    <section class="item">
-      <div class="item-title">라이센스생성기.html</div>
-      <div class="item-desc">라이센스 생성 도구 (브라우저에서 열기 또는 저장)</div>
-      <a class="btn sub-btn" href="https://www.dropbox.com/scl/fi/z0gw33lfsg9m30jfduq7g/.html?rlkey=70fewmvpd45a4uz90wscr24qn&st=b11t39mx&dl=1">
-        라이센스생성기 열기 / 받기
-      </a>
-    </section>
+    <div id="file-list">
+      <!-- 1. 출퇴근동기화.exe -->
+      <section class="item" data-type="pc">
+        <div class="item-title">출퇴근동기화.exe</div>
+        <div class="item-desc">PC용 동기화 프로그램 · 대용량 파일 권장(Wi-Fi)</div>
+        <a class="btn" href="https://www.dropbox.com/scl/fi/85hthlkwa9tztnlappvgw/.exe?rlkey=j9e07jmdq8e9c5ybborf3gw3w&st=vd1y1nhj&dl=1">
+          출퇴근동기화.exe 다운로드
+        </a>
+      </section>
 
-    <!-- 3. 출퇴근관리.apk -->
-    <section class="item">
-      <div class="item-title">출퇴근관리.apk</div>
-      <div class="item-desc">Android 스마트폰 설치 파일</div>
-      <a class="btn" href="https://www.dropbox.com/scl/fi/evdf13yi8snozv9pzl0wv/.apk?rlkey=rt9ihfktvv398rtfubv4ajdjd&st=70189ilg&dl=1">
-        출퇴근관리.apk 다운로드
-      </a>
-    </section>
+      <!-- 2. 출퇴근기록 라이센스생성기.html -->
+      <section class="item" data-type="tool">
+        <div class="item-title">라이센스생성기.html</div>
+        <div class="item-desc">라이센스 생성 도구 (브라우저에서 열기 또는 저장)</div>
+        <a class="btn sub-btn" href="https://www.dropbox.com/scl/fi/z0gw33lfsg9m30jfduq7g/.html?rlkey=70fewmvpd45a4uz90wscr24qn&st=b11t39mx&dl=1">
+          라이센스생성기 열기 / 받기
+        </a>
+      </section>
+
+      <!-- 3. 출퇴근관리.apk -->
+      <section class="item" data-type="mobile">
+        <div class="item-title">출퇴근관리.apk</div>
+        <div class="item-desc">Android 스마트폰 설치 파일</div>
+        <a class="btn" href="https://www.dropbox.com/scl/fi/evdf13yi8snozv9pzl0wv/.apk?rlkey=rt9ihfktvv398rtfubv4ajdjd&st=70189ilg&dl=1">
+          출퇴근관리.apk 다운로드
+        </a>
+      </section>
+    </div>
 
     <div class="notice">
       <strong>이용 안내</strong><br />
@@ -138,5 +190,29 @@
       · Android(.apk) 설치 시 기기에서 '출처를 알 수 없는 앱 설치' 허용이 필요할 수 있습니다.
     </div>
   </main>
+
+  <script>
+    (function () {
+      const ua = navigator.userAgent || "";
+      const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+      const isNarrowScreen = window.innerWidth <= 600;
+
+      if (isMobileDevice || isNarrowScreen) {
+        document.body.classList.add("is-mobile");
+
+        const subText = document.getElementById("sub-text");
+        if (subText) {
+          subText.textContent = "모바일 접속이 감지되어 모바일 최적화 화면으로 표시됩니다";
+        }
+
+        const list = document.getElementById("file-list");
+        const apkCard = list ? list.querySelector('[data-type="mobile"]') : null;
+        if (list && apkCard) {
+          apkCard.classList.add("priority-mobile");
+          list.prepend(apkCard);
+        }
+      }
+    })();
+  </script>
 </body>
 </html>
