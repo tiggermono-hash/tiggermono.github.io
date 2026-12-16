@@ -46,74 +46,6 @@
       font-size: 13px;
       color: #6b7280;
     }
-
-    /* 비밀번호 잠금 영역 */
-    .lock-box {
-      border: 1px solid #dbeafe;
-      background: #f8fbff;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .lock-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      color: #1e3a8a;
-      margin-bottom: 8px;
-    }
-    .lock-row {
-      display: flex;
-      gap: 8px;
-    }
-    .pw-input {
-      flex: 1;
-      padding: 11px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 15px;
-      background: #ffffff;
-    }
-    .pw-input:focus {
-      outline: 2px solid #2563eb;
-      border-color: #2563eb;
-    }
-    .unlock-btn {
-      padding: 11px 16px;
-      border: none;
-      border-radius: 10px;
-      background: #1d4ed8;
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .unlock-btn:hover {
-      background: #1e40af;
-    }
-    .pw-msg {
-      margin-top: 8px;
-      font-size: 12px;
-      min-height: 16px;
-    }
-    .pw-msg.error {
-      color: #dc2626;
-      font-weight: 600;
-    }
-    .pw-msg.success {
-      color: #15803d;
-      font-weight: 600;
-    }
-
-    /* 잠금 해제 전에는 파일 목록 숨김 */
-    .files-wrap {
-      display: none;
-    }
-    .files-wrap.unlocked {
-      display: block;
-    }
-
     .mobile-notice {
       display: none;
       background: #eff6ff;
@@ -179,6 +111,82 @@
       color: #4b5563;
     }
 
+    /* 비밀번호 팝업(모달) 스타일 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 999;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #111827;
+    }
+    .modal-target {
+      font-size: 12px;
+      color: #2563eb;
+      font-weight: 600;
+      margin-bottom: 14px;
+      word-break: break-all;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+    .modal-input:focus {
+      outline: 2px solid #2563eb;
+      border-color: #2563eb;
+    }
+    .modal-error {
+      min-height: 18px;
+      font-size: 12px;
+      color: #dc2626;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .modal-btn {
+      flex: 1;
+      padding: 11px 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-btn.cancel {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .modal-btn.confirm {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
     body.is-mobile {
       padding: 14px;
       align-items: flex-start;
@@ -218,59 +226,40 @@
     <div class="header">
       <span class="badge">배포 파일 모음</span>
       <h1>출퇴근 기록 관리</h1>
-      <p class="sub" id="sub-text">비밀번호를 입력하면 다운로드 메뉴가 열립니다</p>
+      <p class="sub" id="sub-text">다운로드 버튼을 누른 뒤 비밀번호를 입력하세요</p>
     </div>
 
-    <!-- 비밀번호 입력 박스 -->
-    <div class="lock-box" id="lock-box">
-      <label class="lock-label" for="pw-input">다운로드 비밀번호 입력</label>
-      <div class="lock-row">
-        <input
-          type="password"
-          id="pw-input"
-          class="pw-input"
-          placeholder="비밀번호를 입력하세요"
-          autocomplete="off"
-        />
-        <button type="button" id="unlock-btn" class="unlock-btn">확인</button>
-      </div>
-      <div id="pw-msg" class="pw-msg"></div>
+    <div class="mobile-notice" id="mobile-notice">
+      <strong>모바일 화면 모드</strong> · 스마트폰용 <strong>출퇴근관리.apk</strong>를 최상단에 배치했습니다.
     </div>
 
-    <!-- 비밀번호 일치 시 나타나는 다운로드 목록 -->
-    <div class="files-wrap" id="files-wrap">
-      <div class="mobile-notice" id="mobile-notice">
-        <strong>모바일 화면 모드</strong> · 스마트폰용 <strong>출퇴근관리.apk</strong>를 최상단에 배치했습니다.
-      </div>
+    <div id="file-list">
+      <!-- 1. 출퇴근동기화.exe (모바일 접속 시 숨김) -->
+      <section class="item" data-type="pc">
+        <div class="item-title">출퇴근동기화.exe</div>
+        <div class="item-desc">PC용 동기화 프로그램 · 대용량 파일 권장(Wi-Fi)</div>
+        <a class="btn js-download" data-file-name="출퇴근동기화.exe" href="https://www.dropbox.com/scl/fi/85hthlkwa9tztnlappvgw/.exe?rlkey=j9e07jmdq8e9c5ybborf3gw3w&st=vd1y1nhj&dl=1">
+          출퇴근동기화.exe 다운로드
+        </a>
+      </section>
 
-      <div id="file-list">
-        <!-- 1. 출퇴근동기화.exe (모바일 접속 시 숨김) -->
-        <section class="item" data-type="pc">
-          <div class="item-title">출퇴근동기화.exe</div>
-          <div class="item-desc">PC용 동기화 프로그램 · 대용량 파일 권장(Wi-Fi)</div>
-          <a class="btn" href="https://www.dropbox.com/scl/fi/85hthlkwa9tztnlappvgw/.exe?rlkey=j9e07jmdq8e9c5ybborf3gw3w&st=vd1y1nhj&dl=1">
-            출퇴근동기화.exe 다운로드
-          </a>
-        </section>
+      <!-- 2. 출퇴근기록 라이센스생성기.html -->
+      <section class="item" data-type="tool">
+        <div class="item-title">라이센스생성기.html</div>
+        <div class="item-desc">라이센스 생성 도구 (브라우저에서 열기 또는 저장)</div>
+        <a class="btn sub-btn js-download" data-file-name="라이센스생성기.html" href="https://www.dropbox.com/scl/fi/z0gw33lfsg9m30jfduq7g/.html?rlkey=70fewmvpd45a4uz90wscr24qn&st=b11t39mx&dl=1">
+          라이센스생성기 열기 / 받기
+        </a>
+      </section>
 
-        <!-- 2. 출퇴근기록 라이센스생성기.html -->
-        <section class="item" data-type="tool">
-          <div class="item-title">라이센스생성기.html</div>
-          <div class="item-desc">라이센스 생성 도구 (브라우저에서 열기 또는 저장)</div>
-          <a class="btn sub-btn" href="https://www.dropbox.com/scl/fi/z0gw33lfsg9m30jfduq7g/.html?rlkey=70fewmvpd45a4uz90wscr24qn&st=b11t39mx&dl=1">
-            라이센스생성기 열기 / 받기
-          </a>
-        </section>
-
-        <!-- 3. 출퇴근관리.apk -->
-        <section class="item" data-type="mobile">
-          <div class="item-title">출퇴근관리.apk</div>
-          <div class="item-desc">Android 스마트폰 설치 파일</div>
-          <a class="btn" href="https://www.dropbox.com/scl/fi/evdf13yi8snozv9pzl0wv/.apk?rlkey=rt9ihfktvv398rtfubv4ajdjd&st=70189ilg&dl=1">
-            출퇴근관리.apk 다운로드
-          </a>
-        </section>
-      </div>
+      <!-- 3. 출퇴근관리.apk -->
+      <section class="item" data-type="mobile">
+        <div class="item-title">출퇴근관리.apk</div>
+        <div class="item-desc">Android 스마트폰 설치 파일</div>
+        <a class="btn js-download" data-file-name="출퇴근관리.apk" href="https://www.dropbox.com/scl/fi/evdf13yi8snozv9pzl0wv/.apk?rlkey=rt9ihfktvv398rtfubv4ajdjd&st=70189ilg&dl=1">
+          출퇴근관리.apk 다운로드
+        </a>
+      </section>
     </div>
 
     <div class="notice">
@@ -280,10 +269,30 @@
     </div>
   </main>
 
+  <!-- 다운로드 클릭 시 열리는 비밀번호 입력 창 -->
+  <div class="modal-backdrop" id="pw-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-title" id="modal-title">비밀번호 확인</div>
+      <div class="modal-target" id="modal-target">선택한 파일</div>
+      <input
+        type="password"
+        id="modal-pw-input"
+        class="modal-input"
+        placeholder="비밀번호를 입력하세요"
+        autocomplete="off"
+      />
+      <div class="modal-error" id="modal-error"></div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn cancel" id="modal-cancel">취소</button>
+        <button type="button" class="modal-btn confirm" id="modal-confirm">다운로드</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
-      // 이곳의 비밀번호를 원하는 값으로 변경하세요.
-      const ACCESS_PASSWORD = "5535";
+      // 이곳의 비밀번호를 원하는 비밀번호로 변경하세요.
+      const DOWNLOAD_PASSWORD = "5535";
 
       const ua = navigator.userAgent || "";
       const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile|BlackBerry|IEMobile|Opera Mini/i.test(ua);
@@ -299,33 +308,70 @@
         }
       }
 
-      const pwInput = document.getElementById("pw-input");
-      const unlockBtn = document.getElementById("unlock-btn");
-      const pwMsg = document.getElementById("pw-msg");
-      const filesWrap = document.getElementById("files-wrap");
-      const lockBox = document.getElementById("lock-box");
-      const subText = document.getElementById("sub-text");
+      const modal = document.getElementById("pw-modal");
+      const modalTarget = document.getElementById("modal-target");
+      const modalInput = document.getElementById("modal-pw-input");
+      const modalError = document.getElementById("modal-error");
+      const modalCancel = document.getElementById("modal-cancel");
+      const modalConfirm = document.getElementById("modal-confirm");
 
-      function checkPassword() {
-        const entered = (pwInput.value || "").trim();
-        if (entered === ACCESS_PASSWORD) {
-          filesWrap.classList.add("unlocked");
-          lockBox.style.display = "none";
-          pwMsg.textContent = "";
-          if (subText) {
-            subText.textContent = "인증 완료 · 필요한 설치 파일 및 도구를 선택해 내려받으세요";
+      let pendingUrl = "";
+
+      function openModal(fileName, url) {
+        pendingUrl = url;
+        modalTarget.textContent = "대상: " + fileName;
+        modalInput.value = "";
+        modalError.textContent = "";
+        modal.classList.add("open");
+        setTimeout(function () {
+          modalInput.focus();
+        }, 50);
+      }
+
+      function closeModal() {
+        pendingUrl = "";
+        modal.classList.remove("open");
+        modalInput.value = "";
+        modalError.textContent = "";
+      }
+
+      function submitPassword() {
+        const entered = (modalInput.value || "").trim();
+        if (entered === DOWNLOAD_PASSWORD) {
+          const targetUrl = pendingUrl;
+          closeModal();
+          if (targetUrl) {
+            window.location.href = targetUrl;
           }
         } else {
-          pwMsg.className = "pw-msg error";
-          pwMsg.textContent = "비밀번호가 일치하지 않습니다. 다시 입력해 주세요.";
-          pwInput.focus();
+          modalError.textContent = "비밀번호가 틀렸습니다. 다시 입력해 주세요.";
+          modalInput.focus();
         }
       }
 
-      unlockBtn.addEventListener("click", checkPassword);
-      pwInput.addEventListener("keydown", function (e) {
+      document.querySelectorAll(".js-download").forEach(function (link) {
+        link.addEventListener("click", function (e) {
+          e.preventDefault();
+          const fileName = link.getAttribute("data-file-name") || "파일";
+          const url = link.getAttribute("href");
+          openModal(fileName, url);
+        });
+      });
+
+      modalCancel.addEventListener("click", closeModal);
+      modalConfirm.addEventListener("click", submitPassword);
+
+      modalInput.addEventListener("keydown", function (e) {
         if (e.key === "Enter") {
-          checkPassword();
+          submitPassword();
+        } else if (e.key === "Escape") {
+          closeModal();
+        }
+      });
+
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) {
+          closeModal();
         }
       });
     })();
