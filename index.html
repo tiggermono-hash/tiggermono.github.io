@@ -202,11 +202,22 @@
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
-      padding: 9px 11px;
+      padding: 10px 12px;
       font-size: 12px;
-      line-height: 1.45;
-      color: #475569;
+      line-height: 1.55;
+      color: #334155;
       margin-bottom: 14px;
+    }
+    .modal-inquiry-title {
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 3px;
+    }
+    .modal-inquiry-contact {
+      color: #1d4ed8;
+      font-weight: 700;
+      margin-bottom: 3px;
+      line-height: 1.5;
     }
     .modal-actions {
       display: flex;
@@ -355,7 +366,12 @@
       />
       <div class="modal-error" id="modal-error"></div>
       <div class="modal-inquiry" id="modal-inquiry">
-        <strong>비밀번호 문의:</strong> 비밀번호를 모르시거나 파일별 비밀번호 확인이 필요한 경우 담당자에게 문의해 주세요.
+        <div class="modal-inquiry-title" id="inquiry-title">비밀번호 문의</div>
+        <div class="modal-inquiry-contact" id="inquiry-contact">
+          담당자: 천민식<br />
+          연락처: 010-5931-5535 / 055-386-5535
+        </div>
+        <div id="inquiry-note">비밀번호를 모르시거나 설치 안내가 필요한 경우 위 연락처로 문의해 주세요.</div>
       </div>
       <div class="modal-actions">
         <button type="button" class="modal-btn cancel" id="modal-cancel">취소</button>
