@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>출퇴근 기록 시스템 다운로드</title>
+  <title>배포 파일 다운로드</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -57,22 +57,55 @@
       line-height: 1.5;
       margin-bottom: 14px;
     }
+
+    /* 그룹(섹션) 스타일 */
+    .group {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+    .group-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .group-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      background: #e2e8f0;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
     .item {
       border: 1px solid #e5e7eb;
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      background: #fafafa;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #ffffff;
+    }
+    .item:last-child {
+      margin-bottom: 0;
     }
     .item.priority-mobile {
       border-color: #93c5fd;
       background: #f8fbff;
     }
     .item-title {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       color: #111827;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       word-break: break-all;
     }
     .item-desc {
@@ -89,7 +122,7 @@
       color: #ffffff;
       font-size: 14px;
       font-weight: 700;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-radius: 10px;
     }
     .btn:hover {
@@ -163,7 +196,17 @@
       font-size: 12px;
       color: #dc2626;
       font-weight: 600;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
+    }
+    .modal-inquiry {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #475569;
+      margin-bottom: 14px;
     }
     .modal-actions {
       display: flex;
@@ -203,7 +246,7 @@
       border-radius: 18px;
     }
     body.is-mobile .btn {
-      padding: 14px 16px;
+      padding: 13px 16px;
       font-size: 15px;
     }
     @media (max-width: 600px) {
@@ -225,40 +268,69 @@
   <main class="card">
     <div class="header">
       <span class="badge">배포 파일 모음</span>
-      <h1>출퇴근 기록 관리</h1>
-      <p class="sub" id="sub-text">다운로드 버튼을 누른 뒤 비밀번호를 입력하세요</p>
+      <h1>설치 파일 다운로드</h1>
+      <p class="sub" id="sub-text">원하는 그룹에서 파일을 선택하고 비밀번호를 입력하세요</p>
     </div>
 
     <div class="mobile-notice" id="mobile-notice">
-      <strong>모바일 화면 모드</strong> · 스마트폰용 <strong>출퇴근관리.apk</strong>를 최상단에 배치했습니다.
+      <strong>모바일 화면 모드</strong> · 스마트폰용 <strong>APK</strong> 항목을 상단에 배치했습니다.
     </div>
 
-    <div id="file-list">
-      <!-- 1. 출퇴근동기화.exe (모바일 접속 시 숨김) -->
-      <section class="item" data-type="pc">
-        <div class="item-title">출퇴근동기화.exe</div>
-        <div class="item-desc">PC용 동기화 프로그램 · 대용량 파일 권장(Wi-Fi)</div>
-        <a class="btn js-download" data-file-name="출퇴근동기화.exe" href="https://www.dropbox.com/scl/fi/85hthlkwa9tztnlappvgw/.exe?rlkey=j9e07jmdq8e9c5ybborf3gw3w&st=vd1y1nhj&dl=1">
-          출퇴근동기화.exe 다운로드
-        </a>
+    <div id="group-container">
+      <!-- 그룹 1: 출퇴근 기록 -->
+      <section class="group" data-group="attendance">
+        <div class="group-header">
+          <span class="group-title">출퇴근 기록</span>
+          <span class="group-count">3종</span>
+        </div>
+
+        <div class="item" data-type="pc">
+          <div class="item-title">출퇴근동기화.exe</div>
+          <div class="item-desc">PC용 동기화 프로그램 · 대용량 파일 권장(Wi-Fi)</div>
+          <a class="btn js-download" data-file-key="exe" data-file-name="출퇴근동기화.exe" href="https://www.dropbox.com/scl/fi/85hthlkwa9tztnlappvgw/.exe?rlkey=j9e07jmdq8e9c5ybborf3gw3w&st=vd1y1nhj&dl=1">
+            출퇴근동기화.exe 다운로드
+          </a>
+        </div>
+
+        <div class="item" data-type="tool">
+          <div class="item-title">출퇴근기록 라이센스생성기.html</div>
+          <div class="item-desc">라이센스 생성 도구 (브라우저에서 열기 또는 저장)</div>
+          <a class="btn sub-btn js-download" data-file-key="html" data-file-name="출퇴근기록 라이센스생성기.html" href="https://www.dropbox.com/scl/fi/z0gw33lfsg9m30jfduq7g/.html?rlkey=70fewmvpd45a4uz90wscr24qn&st=b11t39mx&dl=1">
+            라이센스생성기 열기 / 받기
+          </a>
+        </div>
+
+        <div class="item priority-mobile" data-type="mobile">
+          <div class="item-title">출퇴근관리.apk</div>
+          <div class="item-desc">Android 스마트폰 설치 파일</div>
+          <a class="btn js-download" data-file-key="apk" data-file-name="출퇴근관리.apk" href="https://www.dropbox.com/scl/fi/evdf13yi8snozv9pzl0wv/.apk?rlkey=rt9ihfktvv398rtfubv4ajdjd&st=70189ilg&dl=1">
+            출퇴근관리.apk 다운로드
+          </a>
+        </div>
       </section>
 
-      <!-- 2. 출퇴근기록 라이센스생성기.html -->
-      <section class="item" data-type="tool">
-        <div class="item-title">라이센스생성기.html</div>
-        <div class="item-desc">라이센스 생성 도구 (브라우저에서 열기 또는 저장)</div>
-        <a class="btn sub-btn js-download" data-file-name="라이센스생성기.html" href="https://www.dropbox.com/scl/fi/z0gw33lfsg9m30jfduq7g/.html?rlkey=70fewmvpd45a4uz90wscr24qn&st=b11t39mx&dl=1">
-          라이센스생성기 열기 / 받기
-        </a>
-      </section>
+      <!-- 그룹 2: 스마트로 -->
+      <section class="group" data-group="smartro">
+        <div class="group-header">
+          <span class="group-title">스마트로</span>
+          <span class="group-count">2종</span>
+        </div>
 
-      <!-- 3. 출퇴근관리.apk -->
-      <section class="item" data-type="mobile">
-        <div class="item-title">출퇴근관리.apk</div>
-        <div class="item-desc">Android 스마트폰 설치 파일</div>
-        <a class="btn js-download" data-file-name="출퇴근관리.apk" href="https://www.dropbox.com/scl/fi/evdf13yi8snozv9pzl0wv/.apk?rlkey=rt9ihfktvv398rtfubv4ajdjd&st=70189ilg&dl=1">
-          출퇴근관리.apk 다운로드
-        </a>
+        <div class="item priority-mobile" data-type="mobile">
+          <div class="item-title">v-cat(230-1).apk</div>
+          <div class="item-desc">Android 스마트폰 설치 파일</div>
+          <a class="btn js-download" data-file-key="vcat_apk" data-file-name="v-cat(230-1).apk" href="https://www.dropbox.com/scl/fi/ky7o13axlofycykkckxnc/v-cat-230-1.apk?rlkey=5hmog1chcqomo9yk5swquw407&st=y9zdql2c&dl=1">
+            v-cat(230-1).apk 다운로드
+          </a>
+        </div>
+
+        <div class="item priority-mobile" data-type="mobile">
+          <div class="item-title">스마일m(2611.1.3_302).apk</div>
+          <div class="item-desc">Android 스마트폰 설치 파일</div>
+          <a class="btn js-download" data-file-key="smile_apk" data-file-name="스마일m(2611.1.3_302).apk" href="https://www.dropbox.com/scl/fi/8ym3hop1e99ean16snzoy/m-2611.1.3_302.apk?rlkey=sy521qx52jiz08ryfxdlfaov7&st=ccpkzj36&dl=1">
+            스마일m(2611.1.3_302).apk 다운로드
+          </a>
+        </div>
       </section>
     </div>
 
@@ -282,6 +354,9 @@
         autocomplete="off"
       />
       <div class="modal-error" id="modal-error"></div>
+      <div class="modal-inquiry" id="modal-inquiry">
+        <strong>비밀번호 문의:</strong> 비밀번호를 모르시거나 파일별 비밀번호 확인이 필요한 경우 담당자에게 문의해 주세요.
+      </div>
       <div class="modal-actions">
         <button type="button" class="modal-btn cancel" id="modal-cancel">취소</button>
         <button type="button" class="modal-btn confirm" id="modal-confirm">다운로드</button>
@@ -291,8 +366,14 @@
 
   <script>
     (function () {
-      // 이곳의 비밀번호를 원하는 비밀번호로 변경하세요.
-      const DOWNLOAD_PASSWORD = "5535";
+      // 파일별 비밀번호를 각각 원하는 값으로 수정하세요.
+      const FILE_PASSWORDS = {
+        vcat_apk: "5535",   // v-cat(230-1).apk 비밀번호
+        exe: "5535",        // 출퇴근동기화.exe 비밀번호
+        html: "0712",       // 출퇴근기록 라이센스생성기.html 비밀번호
+        apk: "5535",        // 출퇴근관리.apk 비밀번호
+        smile_apk: "5535"   // 스마일m(2611.1.3_302).apk 비밀번호
+      };
 
       const ua = navigator.userAgent || "";
       const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile|BlackBerry|IEMobile|Opera Mini/i.test(ua);
@@ -300,11 +381,14 @@
 
       if (isMobileDevice || isNarrowScreen) {
         document.body.classList.add("is-mobile");
-        const list = document.getElementById("file-list");
-        const apkCard = list ? list.querySelector('[data-type="mobile"]') : null;
-        if (list && apkCard) {
-          apkCard.classList.add("priority-mobile");
-          list.prepend(apkCard);
+        const container = document.getElementById("group-container");
+        if (container) {
+          container.querySelectorAll(".group").forEach(function (group) {
+            const apkFirst = Array.from(group.querySelectorAll('[data-type="mobile"]')).reverse();
+            apkFirst.forEach(function (item) {
+              group.insertBefore(item, group.children[1] || null);
+            });
+          });
         }
       }
 
@@ -315,9 +399,11 @@
       const modalCancel = document.getElementById("modal-cancel");
       const modalConfirm = document.getElementById("modal-confirm");
 
+      let pendingKey = "";
       let pendingUrl = "";
 
-      function openModal(fileName, url) {
+      function openModal(fileKey, fileName, url) {
+        pendingKey = fileKey;
         pendingUrl = url;
         modalTarget.textContent = "대상: " + fileName;
         modalInput.value = "";
@@ -329,6 +415,7 @@
       }
 
       function closeModal() {
+        pendingKey = "";
         pendingUrl = "";
         modal.classList.remove("open");
         modalInput.value = "";
@@ -337,14 +424,15 @@
 
       function submitPassword() {
         const entered = (modalInput.value || "").trim();
-        if (entered === DOWNLOAD_PASSWORD) {
+        const expected = FILE_PASSWORDS[pendingKey];
+        if (expected && entered === expected) {
           const targetUrl = pendingUrl;
           closeModal();
           if (targetUrl) {
             window.location.href = targetUrl;
           }
         } else {
-          modalError.textContent = "비밀번호가 틀렸습니다. 다시 입력해 주세요.";
+          modalError.textContent = "해당 파일의 비밀번호가 틀렸습니다. 다시 입력해 주세요.";
           modalInput.focus();
         }
       }
@@ -352,9 +440,10 @@
       document.querySelectorAll(".js-download").forEach(function (link) {
         link.addEventListener("click", function (e) {
           e.preventDefault();
+          const fileKey = link.getAttribute("data-file-key") || "";
           const fileName = link.getAttribute("data-file-name") || "파일";
           const url = link.getAttribute("href");
-          openModal(fileName, url);
+          openModal(fileKey, fileName, url);
         });
       });
 
