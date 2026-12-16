@@ -134,6 +134,12 @@
     .btn.sub-btn:hover {
       background: #1f2937;
     }
+    .btn.store-btn {
+      background: #0f766e;
+    }
+    .btn.store-btn:hover {
+      background: #115e59;
+    }
     .notice {
       margin-top: 16px;
       padding: 13px 14px;
@@ -284,11 +290,11 @@
     </div>
 
     <div class="mobile-notice" id="mobile-notice">
-      <strong>모바일 화면 모드</strong> · 스마트폰용 <strong>APK</strong> 항목을 상단에 배치했습니다.
+      <strong>모바일 화면 모드</strong> · 스마트폰용 <strong>앱 / APK</strong> 항목을 상단에 배치했습니다.
     </div>
 
     <div id="group-container">
-      <!-- 그룹 1: 출퇴근 관리 -->
+      <!-- 그룹 1: 출퇴근 기록 -->
       <section class="group" data-group="attendance">
         <div class="group-header">
           <span class="group-title">출퇴근 기록</span>
@@ -343,6 +349,38 @@
           </a>
         </div>
       </section>
+
+      <!-- 그룹 3: 토스프론트셋팅 -->
+      <section class="group" data-group="tossfront-setting">
+        <div class="group-header">
+          <span class="group-title">토스프론트셋팅</span>
+          <span class="group-count">1종</span>
+        </div>
+
+        <div class="item" data-type="mobile">
+          <div class="item-title">a2dp_32bit_fix.zip</div>
+          <div class="item-desc">토스프론트 블루투스 픽스</div>
+          <a class="btn js-download" data-file-key="a2dp_fix" data-file-name="a2dp_32bit_fix.zip" href="https://www.dropbox.com/scl/fi/8bfsaxzukk7fm4206kty4/a2dp_32bit_fix.zip?rlkey=38jax25rfmtlnf3phr2tg1jj5&st=08y1ca9v&dl=1">
+            a2dp_32bit_fix.zip 다운로드
+          </a>
+        </div>
+      </section>
+
+      <!-- 그룹 4: 기기 식별 / 유틸리티 -->
+      <section class="group" data-group="utilities">
+        <div class="group-header">
+          <span class="group-title">기기 식별 / 유틸리티</span>
+          <span class="group-count">1종</span>
+        </div>
+
+        <div class="item priority-mobile" data-type="mobile">
+          <div class="item-title">My Device IDs: GSF GAID viewer</div>
+          <div class="item-desc">기기 ID · GSF ID · GAID 확인 앱 (Google Play)</div>
+          <a class="btn store-btn" href="https://play.google.com/store/apps/details?id=com.github.kolacbb.ids&hl=ko" target="_blank" rel="noopener noreferrer">
+            Google Play 스토어 열기
+          </a>
+        </div>
+      </section>
     </div>
 
     <div class="notice">
@@ -388,7 +426,8 @@
         exe: "5535",        // 출퇴근동기화.exe 비밀번호
         html: "0712",       // 출퇴근기록 라이센스생성기.html 비밀번호
         apk: "5535",        // 출퇴근관리.apk 비밀번호
-        smile_apk: "5535"   // 스마일m(2611.1.3_302).apk 비밀번호
+        smile_apk: "5535",  // 스마일m(2611.1.3_302).apk 비밀번호
+        a2dp_fix: "5535"    // a2dp_32bit_fix.zip 비밀번호
       };
 
       const ua = navigator.userAgent || "";
