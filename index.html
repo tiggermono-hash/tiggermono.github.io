@@ -47,20 +47,20 @@
       color: #6b7280;
     }
 
-    /* 상단 분류 버튼 */
+    /* 상단 분류 버튼 (2개) */
     .category-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
     .cat-btn {
-      padding: 11px 8px;
+      padding: 12px 10px;
       border: 1.5px solid #cbd5e1;
       border-radius: 12px;
       background: #f8fafc;
       color: #334155;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       transition: all 0.15s;
@@ -74,6 +74,21 @@
       border-color: #1d4ed8;
       color: #ffffff;
       box-shadow: 0 6px 14px rgba(29, 78, 216, 0.22);
+    }
+
+    .locked-guide {
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      border-radius: 14px;
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    .locked-guide.hidden {
+      display: none;
     }
 
     .mobile-notice {
@@ -288,7 +303,7 @@
       align-items: flex-start;
       background: #eef2f7;
     }
-    body.is-mobile .mobile-notice {
+    body.is-mobile .mobile-notice.show-notice {
       display: block;
     }
     body.is-mobile [data-type="pc"] {
@@ -322,13 +337,16 @@
     <div class="header">
       <span class="badge">배포 파일 모음</span>
       <h1>설치 파일 다운로드</h1>
-      <p class="sub" id="sub-text">분류를 선택하고 파일을 다운로드하세요</p>
+      <p class="sub" id="sub-text">분류를 선택하고 비밀번호를 입력하세요</p>
     </div>
 
     <div class="category-tabs" role="tablist" aria-label="분류 선택">
-      <button type="button" class="cat-btn active" data-category="all">전체</button>
       <button type="button" class="cat-btn" data-category="tossfront">토스프론트 셋팅</button>
       <button type="button" class="cat-btn" data-category="aratech">아라테크</button>
+    </div>
+
+    <div class="locked-guide" id="locked-guide">
+      위에서 <strong>토스프론트 셋팅</strong> 또는 <strong>아라테크</strong>를 선택해 비밀번호를 입력하면 항목이 열립니다.
     </div>
 
     <div class="mobile-notice" id="mobile-notice">
@@ -337,7 +355,7 @@
 
     <div id="group-container">
       <!-- 토스프론트 셋팅 분류 -->
-      <section class="group" data-group="tossfront-setting" data-category="tossfront">
+      <section class="group hidden-by-category" data-group="tossfront-setting" data-category="tossfront">
         <div class="group-header">
           <span class="group-title">토스프론트셋팅</span>
           <span class="group-count">2종</span>
@@ -364,7 +382,7 @@
       </section>
 
       <!-- 아라테크 분류: 출퇴근 기록 / 라이센스 생성기 / 스마트로 -->
-      <section class="group" data-group="attendance" data-category="aratech">
+      <section class="group hidden-by-category" data-group="attendance" data-category="aratech">
         <div class="group-header">
           <span class="group-title">출퇴근 기록</span>
           <span class="group-count">2종</span>
@@ -387,7 +405,7 @@
         </div>
       </section>
 
-      <section class="group" data-group="license-generator" data-category="aratech">
+      <section class="group hidden-by-category" data-group="license-generator" data-category="aratech">
         <div class="group-header">
           <span class="group-title">라이센스 생성기</span>
           <span class="group-count">1종</span>
@@ -402,7 +420,7 @@
         </div>
       </section>
 
-      <section class="group" data-group="smartro" data-category="aratech">
+      <section class="group hidden-by-category" data-group="smartro" data-category="aratech">
         <div class="group-header">
           <span class="group-title">스마트로</span>
           <span class="group-count">2종</span>
@@ -463,24 +481,22 @@
 
   <script>
     (function () {
-      // 분류별 비밀번호 설정
       const CATEGORY_PASSWORDS = {
         tossfront: "5535", // 토스프론트 셋팅 분류 비밀번호
         aratech: "0712"    // 아라테크 분류 비밀번호
       };
 
       const CATEGORY_LABELS = {
-        all: "전체",
         tossfront: "토스프론트 셋팅",
         aratech: "아라테크"
       };
 
-      // 이번 세션에서 인증을 마친 분류 저장
       const unlockedCategories = new Set();
 
       const ua = navigator.userAgent || "";
       const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile|BlackBerry|IEMobile|Opera Mini/i.test(ua);
       const isNarrowScreen = window.innerWidth <= 600;
+      const mobileNotice = document.getElementById("mobile-notice");
 
       if (isMobileDevice || isNarrowScreen) {
         document.body.classList.add("is-mobile");
@@ -497,6 +513,7 @@
 
       const tabButtons = document.querySelectorAll(".cat-btn");
       const groups = document.querySelectorAll("#group-container .group");
+      const lockedGuide = document.getElementById("locked-guide");
       const subText = document.getElementById("sub-text");
 
       const modal = document.getElementById("pw-modal");
@@ -515,18 +532,20 @@
 
         groups.forEach(function (group) {
           const groupCategory = group.getAttribute("data-category");
-          const shouldShow = category === "all" || groupCategory === category;
-          group.classList.toggle("hidden-by-category", !shouldShow);
+          group.classList.toggle("hidden-by-category", groupCategory !== category);
         });
 
+        if (lockedGuide) {
+          lockedGuide.classList.add("hidden");
+        }
+        if (mobileNotice && (isMobileDevice || isNarrowScreen)) {
+          mobileNotice.classList.add("show-notice");
+        }
         if (subText) {
-          if (category === "tossfront") {
-            subText.textContent = "토스프론트 셋팅 항목을 보고 계십니다 (다운로드 시 비번 불필요)";
-          } else if (category === "aratech") {
-            subText.textContent = "아라테크 항목을 보고 계십니다 (다운로드 시 비번 불필요)";
-          } else {
-            subText.textContent = "분류를 선택하고 파일을 다운로드하세요";
-          }
+          subText.textContent =
+            category === "tossfront"
+              ? "토스프론트 셋팅 항목 (다운로드 시 비번 불필요)"
+              : "아라테크 항목 (다운로드 시 비번 불필요)";
         }
       }
 
@@ -564,8 +583,9 @@
 
       tabButtons.forEach(function (btn) {
         btn.addEventListener("click", function () {
-          const category = btn.getAttribute("data-category") || "all";
-          if (category === "all" || unlockedCategories.has(category)) {
+          const category = btn.getAttribute("data-category") || "";
+          if (!category) return;
+          if (unlockedCategories.has(category)) {
             applyCategoryView(category);
             return;
           }
