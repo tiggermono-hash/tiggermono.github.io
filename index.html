@@ -26,7 +26,7 @@
     }
     .header {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     .badge {
       display: inline-block;
@@ -46,6 +46,36 @@
       font-size: 13px;
       color: #6b7280;
     }
+
+    /* 상단 분류 버튼 */
+    .category-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .cat-btn {
+      padding: 11px 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cat-btn:hover {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+    .cat-btn.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(29, 78, 216, 0.22);
+    }
+
     .mobile-notice {
       display: none;
       background: #eff6ff;
@@ -65,6 +95,9 @@
       border-radius: 16px;
       padding: 14px;
       margin-bottom: 14px;
+    }
+    .group.hidden-by-category {
+      display: none;
     }
     .group-header {
       display: flex;
@@ -289,7 +322,13 @@
     <div class="header">
       <span class="badge">배포 파일 모음</span>
       <h1>설치 파일 다운로드</h1>
-      <p class="sub" id="sub-text">원하는 그룹에서 파일을 선택하고 비밀번호를 입력하세요</p>
+      <p class="sub" id="sub-text">분류를 선택하고 파일을 다운로드하세요</p>
+    </div>
+
+    <div class="category-tabs" role="tablist" aria-label="분류 선택">
+      <button type="button" class="cat-btn active" data-category="all">전체</button>
+      <button type="button" class="cat-btn" data-category="tossfront">토스프론트 셋팅</button>
+      <button type="button" class="cat-btn" data-category="aratech">아라테크</button>
     </div>
 
     <div class="mobile-notice" id="mobile-notice">
@@ -297,8 +336,35 @@
     </div>
 
     <div id="group-container">
-      <!-- 그룹 1: 출퇴근 기록 -->
-      <section class="group" data-group="attendance">
+      <!-- 토스프론트 셋팅 분류 (1번 사진) -->
+      <section class="group" data-group="tossfront-setting" data-category="tossfront">
+        <div class="group-header">
+          <span class="group-title">토스프론트셋팅</span>
+          <span class="group-count">2종</span>
+        </div>
+
+        <div class="item" data-type="mobile">
+          <div class="item-title">a2dp_32bit_fix.zip</div>
+          <div class="item-desc">토스프론트 블루투스 픽스</div>
+          <a class="btn js-download" data-file-key="a2dp_fix" data-file-name="a2dp_32bit_fix.zip" href="https://www.dropbox.com/scl/fi/8bfsaxzukk7fm4206kty4/a2dp_32bit_fix.zip?rlkey=38jax25rfmtlnf3phr2tg1jj5&st=08y1ca9v&dl=1">
+            a2dp_32bit_fix.zip 다운로드
+          </a>
+        </div>
+
+        <div class="item priority-mobile" data-type="mobile">
+          <div class="item-title">My Device IDs: GSF GAID viewer</div>
+          <div class="item-desc">구글 프로텍트 인증</div>
+          <a class="btn store-btn" href="https://play.google.com/store/apps/details?id=com.github.kolacbb.ids&hl=ko" target="_blank" rel="noopener noreferrer">
+            Google Play 스토어 열기
+          </a>
+          <a class="btn js-download" data-file-key="device_ids_apk" data-file-name="MyDeviceIDsGSFGAIDviewer_v1.2.2.apk" href="https://www.dropbox.com/scl/fi/g0ocbjbflqbed73owcnsa/MyDeviceIDsGSFGAIDviewer_v1.2.2.apk?rlkey=836iv0j2pbngesnia6xngmgcm&st=s0eub7pc&dl=1">
+            MyDeviceIDsGSFGAIDviewer_v1.2.2.apk 다운로드
+          </a>
+        </div>
+      </section>
+
+      <!-- 아라테크 분류 (2번 사진): 출퇴근 기록 / 라이센스 생성기 / 스마트로 -->
+      <section class="group" data-group="attendance" data-category="aratech">
         <div class="group-header">
           <span class="group-title">출퇴근 기록</span>
           <span class="group-count">2종</span>
@@ -321,8 +387,7 @@
         </div>
       </section>
 
-      <!-- 그룹 2: 라이센스 생성기 (단독 그룹) -->
-      <section class="group" data-group="license-generator">
+      <section class="group" data-group="license-generator" data-category="aratech">
         <div class="group-header">
           <span class="group-title">라이센스 생성기</span>
           <span class="group-count">1종</span>
@@ -337,8 +402,7 @@
         </div>
       </section>
 
-      <!-- 그룹 3: 스마트로 -->
-      <section class="group" data-group="smartro">
+      <section class="group" data-group="smartro" data-category="aratech">
         <div class="group-header">
           <span class="group-title">스마트로</span>
           <span class="group-count">2종</span>
@@ -357,33 +421,6 @@
           <div class="item-desc">Android 스마트폰 설치 파일</div>
           <a class="btn js-download" data-file-key="smile_apk" data-file-name="스마일m(2611.1.3_302).apk" href="https://www.dropbox.com/scl/fi/8ym3hop1e99ean16snzoy/m-2611.1.3_302.apk?rlkey=sy521qx52jiz08ryfxdlfaov7&st=ccpkzj36&dl=1">
             스마일m(2611.1.3_302).apk 다운로드
-          </a>
-        </div>
-      </section>
-
-      <!-- 그룹 4: 토스프론트셋팅 -->
-      <section class="group" data-group="tossfront-setting">
-        <div class="group-header">
-          <span class="group-title">토스프론트셋팅</span>
-          <span class="group-count">2종</span>
-        </div>
-
-        <div class="item" data-type="mobile">
-          <div class="item-title">a2dp_32bit_fix.zip</div>
-          <div class="item-desc">토스프론트 블루투스 픽스</div>
-          <a class="btn js-download" data-file-key="a2dp_fix" data-file-name="a2dp_32bit_fix.zip" href="https://www.dropbox.com/scl/fi/8bfsaxzukk7fm4206kty4/a2dp_32bit_fix.zip?rlkey=38jax25rfmtlnf3phr2tg1jj5&st=08y1ca9v&dl=1">
-            a2dp_32bit_fix.zip 다운로드
-          </a>
-        </div>
-
-        <div class="item priority-mobile" data-type="mobile">
-          <div class="item-title">My Device IDs: GSF GAID viewer</div>
-          <div class="item-desc">구글 프로텍트 인증</div>
-          <a class="btn store-btn" href="https://play.google.com/store/apps/details?id=com.github.kolacbb.ids&hl=ko" target="_blank" rel="noopener noreferrer">
-            Google Play 스토어 열기
-          </a>
-          <a class="btn js-download" data-file-key="device_ids_apk" data-file-name="MyDeviceIDsGSFGAIDviewer_v1.2.2.apk" href="https://www.dropbox.com/scl/fi/g0ocbjbflqbed73owcnsa/MyDeviceIDsGSFGAIDviewer_v1.2.2.apk?rlkey=836iv0j2pbngesnia6xngmgcm&st=s0eub7pc&dl=1">
-            MyDeviceIDsGSFGAIDviewer_v1.2.2.apk 다운로드
           </a>
         </div>
       </section>
@@ -426,7 +463,6 @@
 
   <script>
     (function () {
-      // 파일/페이지별 비밀번호를 각각 원하는 값으로 수정하세요.
       const FILE_PASSWORDS = {
         vcat_apk: "5535",       // v-cat(230-1).apk 비밀번호
         exe: "5535",            // 출퇴근동기화.exe 비밀번호
@@ -453,6 +489,39 @@
           });
         }
       }
+
+      // 분류 탭 필터링
+      const tabButtons = document.querySelectorAll(".cat-btn");
+      const groups = document.querySelectorAll("#group-container .group");
+      const subText = document.getElementById("sub-text");
+
+      function setCategory(category) {
+        tabButtons.forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-category") === category);
+        });
+
+        groups.forEach(function (group) {
+          const groupCategory = group.getAttribute("data-category");
+          const shouldShow = category === "all" || groupCategory === category;
+          group.classList.toggle("hidden-by-category", !shouldShow);
+        });
+
+        if (subText) {
+          if (category === "tossfront") {
+            subText.textContent = "토스프론트 셋팅 항목을 보고 계십니다";
+          } else if (category === "aratech") {
+            subText.textContent = "아라테크(출퇴근·라이센스·스마트로) 항목을 보고 계십니다";
+          } else {
+            subText.textContent = "분류를 선택하고 파일을 다운로드하세요";
+          }
+        }
+      }
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setCategory(btn.getAttribute("data-category") || "all");
+        });
+      });
 
       const modal = document.getElementById("pw-modal");
       const modalTarget = document.getElementById("modal-target");
