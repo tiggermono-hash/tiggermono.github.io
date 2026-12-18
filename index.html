@@ -301,7 +301,7 @@
       <section class="group" data-group="attendance">
         <div class="group-header">
           <span class="group-title">출퇴근 기록</span>
-          <span class="group-count">3종</span>
+          <span class="group-count">2종</span>
         </div>
 
         <div class="item" data-type="pc">
@@ -309,14 +309,6 @@
           <div class="item-desc">PC용 동기화 프로그램 · 대용량 파일 권장(Wi-Fi)</div>
           <a class="btn js-download" data-file-key="exe" data-file-name="출퇴근동기화.exe" href="https://www.dropbox.com/scl/fi/85hthlkwa9tztnlappvgw/.exe?rlkey=j9e07jmdq8e9c5ybborf3gw3w&st=vd1y1nhj&dl=1">
             출퇴근동기화.exe 다운로드
-          </a>
-        </div>
-
-        <div class="item" data-type="tool">
-          <div class="item-title">출퇴근기록 라이센스생성기.html</div>
-          <div class="item-desc">라이센스 생성 도구 (브라우저에서 열기 또는 저장)</div>
-          <a class="btn sub-btn js-download" data-file-key="html" data-file-name="출퇴근기록 라이센스생성기.html" href="https://www.dropbox.com/scl/fi/z0gw33lfsg9m30jfduq7g/.html?rlkey=70fewmvpd45a4uz90wscr24qn&st=b11t39mx&dl=1">
-            라이센스생성기 열기 / 받기
           </a>
         </div>
 
@@ -329,7 +321,23 @@
         </div>
       </section>
 
-      <!-- 그룹 2: 스마트로 -->
+      <!-- 그룹 2: 라이센스 생성기 (단독 그룹) -->
+      <section class="group" data-group="license-generator">
+        <div class="group-header">
+          <span class="group-title">라이센스 생성기</span>
+          <span class="group-count">1종</span>
+        </div>
+
+        <div class="item priority-mobile" data-type="mobile">
+          <div class="item-title">출퇴근기록 라이센스생성기</div>
+          <div class="item-desc">비밀번호 입력 후 웹페이지에서 바로 열기</div>
+          <a class="btn sub-btn js-download" data-file-key="html" data-file-name="출퇴근기록 라이센스생성기" data-action-label="페이지 열기" href="./license-generator.html">
+            라이센스생성기 열기
+          </a>
+        </div>
+      </section>
+
+      <!-- 그룹 3: 스마트로 -->
       <section class="group" data-group="smartro">
         <div class="group-header">
           <span class="group-title">스마트로</span>
@@ -353,7 +361,7 @@
         </div>
       </section>
 
-      <!-- 그룹 3: 토스프론트셋팅 -->
+      <!-- 그룹 4: 토스프론트셋팅 -->
       <section class="group" data-group="tossfront-setting">
         <div class="group-header">
           <span class="group-title">토스프론트셋팅</span>
@@ -388,11 +396,11 @@
     </div>
   </main>
 
-  <!-- 다운로드 클릭 시 열리는 비밀번호 입력 창 -->
+  <!-- 다운로드 / 페이지 열기 클릭 시 열리는 비밀번호 입력 창 -->
   <div class="modal-backdrop" id="pw-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-box">
       <div class="modal-title" id="modal-title">비밀번호 확인</div>
-      <div class="modal-target" id="modal-target">선택한 파일</div>
+      <div class="modal-target" id="modal-target">선택한 항목</div>
       <input
         type="password"
         id="modal-pw-input"
@@ -418,11 +426,11 @@
 
   <script>
     (function () {
-      // 파일별 비밀번호를 각각 원하는 값으로 수정하세요.
+      // 파일/페이지별 비밀번호를 각각 원하는 값으로 수정하세요.
       const FILE_PASSWORDS = {
         vcat_apk: "5535",       // v-cat(230-1).apk 비밀번호
         exe: "5535",            // 출퇴근동기화.exe 비밀번호
-        html: "0712",           // 출퇴근기록 라이센스생성기.html 비밀번호
+        html: "0712",           // 출퇴근기록 라이센스생성기 페이지 비밀번호
         apk: "5535",            // 출퇴근관리.apk 비밀번호
         smile_apk: "5535",      // 스마일m(2611.1.3_302).apk 비밀번호
         a2dp_fix: "5535",       // a2dp_32bit_fix.zip 비밀번호
@@ -456,10 +464,11 @@
       let pendingKey = "";
       let pendingUrl = "";
 
-      function openModal(fileKey, fileName, url) {
+      function openModal(fileKey, fileName, url, actionLabel) {
         pendingKey = fileKey;
         pendingUrl = url;
         modalTarget.textContent = "대상: " + fileName;
+        modalConfirm.textContent = actionLabel || "다운로드";
         modalInput.value = "";
         modalError.textContent = "";
         modal.classList.add("open");
@@ -471,6 +480,7 @@
       function closeModal() {
         pendingKey = "";
         pendingUrl = "";
+        modalConfirm.textContent = "다운로드";
         modal.classList.remove("open");
         modalInput.value = "";
         modalError.textContent = "";
@@ -486,7 +496,7 @@
             window.location.href = targetUrl;
           }
         } else {
-          modalError.textContent = "해당 파일의 비밀번호가 틀렸습니다. 다시 입력해 주세요.";
+          modalError.textContent = "비밀번호가 틀렸습니다. 다시 입력해 주세요.";
           modalInput.focus();
         }
       }
@@ -495,9 +505,10 @@
         link.addEventListener("click", function (e) {
           e.preventDefault();
           const fileKey = link.getAttribute("data-file-key") || "";
-          const fileName = link.getAttribute("data-file-name") || "파일";
+          const fileName = link.getAttribute("data-file-name") || "항목";
+          const actionLabel = link.getAttribute("data-action-label") || "다운로드";
           const url = link.getAttribute("href");
-          openModal(fileKey, fileName, url);
+          openModal(fileKey, fileName, url, actionLabel);
         });
       });
 
