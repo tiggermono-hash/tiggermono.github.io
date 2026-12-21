@@ -44,8 +44,8 @@
 
   <script>
     const SUPABASE_URL = "https://cemydsvpuejumcgdfdv.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_YOUR_FULL_KEY_HERE";
-    const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
+    const SUPABASE_ANON_KEY = "sb_publishable_Q9Yk_ImB_LAGOyNQ1HH_6Q_pF6c7d6a";
+    const headers = { apikey: SUPABASE_ANON_KEY };
 
     const params = new URLSearchParams(location.search);
     const storeId = (params.get("store") || "default").trim() || "default";
@@ -177,3 +177,7 @@
   </script>
 </body>
 </html>
+```[cite: 2, 3, 7]
+
+### 보안 안내
+공개 페이지 소스에는 `sb_publishable_...` 키가 노출되므로, Supabase에서 **`store_settings`, `category_settings`, `menus` 테이블의 RLS(`SELECT` 정책)가 켜져 있는지**만 꼭 확인해 주세요[cite: 3]. 반영 후 `[https://3835.kro.kr/menu.html?store=default](https://3835.kro.kr/menu.html?store=default)`를 새로고침했을 때 여전히 오류가 나면, F12 **Network** 탭의 상태 코드(`401/403/404` 등)를 알려주시면 바로 이어서 봐드릴게요[cite: 5, 7].
