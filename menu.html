@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>메뉴판</title>
+  <style>
+    :root { --bg:#f7f7f8; --card:#fff; --text:#18181b; --muted:#71717a; --accent:#111827; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    header { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border-bottom:1px solid #e4e4e7; padding:14px 16px; }
+    h1 { margin:0; font-size:20px; }
+    .meta { margin-top:4px; font-size:13px; color:var(--muted); }
+    .tabs { display:flex; gap:8px; overflow-x:auto; padding:10px 16px; background:#fff; border-bottom:1px solid #e4e4e7; }
+    .tab { border:1px solid #d4d4d8; background:#fff; color:var(--text); border-radius:999px; padding:7px 14px; font-size:14px; white-space:nowrap; cursor:pointer; }
+    .tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; padding:16px; max-width:960px; margin:0 auto; }
+    .card { background:var(--card); border-radius:14px; overflow:hidden; border:1px solid #e4e4e7; display:flex; flex-direction:column; }
+    .thumb-wrap { position:relative; aspect-ratio:1/1; background:#e4e4e7; }
+    .thumb { width:100%; height:100%; object-fit:cover; display:block; }
+    .soldout { position:absolute; inset:0; background:rgba(0,0,0,.62); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; }
+    .body { padding:10px 12px; display:flex; flex-direction:column; gap:4px; }
+    .cat { font-size:11px; color:var(--muted); }
+    .name { font-size:15px; font-weight:700; }
+    .desc { font-size:12px; color:var(--muted); line-height:1.35; }
+    .price { margin-top:auto; padding-top:4px; font-size:14px; font-weight:700; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="storeName">메뉴판</h1>
+    <div class="meta" id="storeHours">불러오는 중...</div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main class="grid" id="grid"></main>
+
+  <script>
+    const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_ANON_KEY";
+    const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
+
+    let allMenus = [];
+    let selectedCategory = "전체";
+
+    const fmt = new Intl.NumberFormat("ko-KR");
+
+    async function loadData() {
+      const [storeRes, catRes, menuRes] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/store_settings?id=eq.default&select=*`, { headers }),
+        fetch(`${SUPABASE_URL}/rest/v1/category_settings?id=eq.default&select=*`, { headers }),
+        fetch(`${SUPABASE_URL}/rest/v1/menus?is_active=eq.true&order=sort_order.asc,name.asc`, { headers })
+      ]);
+
+      const stores = await storeRes.json();
+      if (stores[0]) {
+        document.title = `${stores[0].store_name} 메뉴판`;
+        document.getElementById("storeName").textContent = `${stores[0].store_name} 메뉴판`;
+        document.getElementById("storeHours").textContent = stores[0].hours || "";
+      }
+
+      const cats = await catRes.json();
+      const order = cats[0]?.categories || [];
+
+      allMenus = await menuRes.json();
+      const menuCats = [...new Set(allMenus.map(m => (m.category || "").trim()).filter(Boolean))];
+      const orderedCats = [...order.filter(c => menuCats.includes(c)), ...menuCats.filter(c => !order.includes(c))];
+
+      renderTabs(["전체", ...orderedCats]);
+      renderMenus();
+    }
+
+    function renderTabs(categories) {
+      const tabsEl = document.getElementById("tabs");
+      tabsEl.innerHTML = "";
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (cat === selectedCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          selectedCategory = cat;
+          renderTabs(categories);
+          renderMenus();
+        };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderMenus() {
+      const grid = document.getElementById("grid");
+      const items = selectedCategory === "전체"
+        ? allMenus
+        : allMenus.filter(m => m.category === selectedCategory);
+
+      grid.innerHTML = items.map(item => `
+        <article class="card">
+          <div class="thumb-wrap">
+            ${item.image_url ? `<img class="thumb" src="${item.image_url}" alt="${item.name}" loading="lazy" />` : ""}
+            ${item.is_sold_out ? `<div class="soldout">품절</div>` : ""}
+          </div>
+          <div class="body">
+            <div class="cat">${item.category || ""}</div>
+            <div class="name">${item.name || ""}</div>
+            ${item.description ? `<div class="desc">${item.description}</div>` : ""}
+            <div class="price">${fmt.format(item.price || 0)}원</div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    loadData().catch(err => {
+      document.getElementById("storeHours").textContent = "메뉴를 불러오지 못했습니다: " + err.message;
+    });
+  </script>
+</body>
+</html>
