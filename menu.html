@@ -5,67 +5,112 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>메뉴판</title>
   <style>
-    :root { --bg:#f7f7f8; --card:#fff; --text:#18181b; --muted:#71717a; --accent:#111827; }
+    :root { --bg:#f7f7f8; --card:#fff; --text:#18181b; --muted:#71717a; --accent:#111827; --border:#e4e4e7; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
-    header { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border-bottom:1px solid #e4e4e7; padding:14px 16px; }
+    header { position:sticky; top:0; z-index:10; background:rgba(255,255,255,.94); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); padding:14px 16px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
     h1 { margin:0; font-size:20px; }
     .meta { margin-top:4px; font-size:13px; color:var(--muted); }
-    .tabs { display:flex; gap:8px; overflow-x:auto; padding:10px 16px; background:#fff; border-bottom:1px solid #e4e4e7; }
+    .notice { margin-top:6px; font-size:12px; color:#3f3f46; background:#f4f4f5; padding:6px 10px; border-radius:8px; display:none; }
+    .refresh-btn { border:1px solid #d4d4d8; background:#fff; color:var(--text); border-radius:10px; padding:8px 12px; font-size:13px; white-space:nowrap; cursor:pointer; }
+    .refresh-btn:active { transform:scale(0.98); }
+    .tabs { display:flex; gap:8px; overflow-x:auto; padding:10px 16px; background:#fff; border-bottom:1px solid var(--border); }
     .tab { border:1px solid #d4d4d8; background:#fff; color:var(--text); border-radius:999px; padding:7px 14px; font-size:14px; white-space:nowrap; cursor:pointer; }
     .tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; padding:16px; max-width:960px; margin:0 auto; }
-    .card { background:var(--card); border-radius:14px; overflow:hidden; border:1px solid #e4e4e7; display:flex; flex-direction:column; }
+    .card { background:var(--card); border-radius:14px; overflow:hidden; border:1px solid var(--border); display:flex; flex-direction:column; }
     .thumb-wrap { position:relative; aspect-ratio:1/1; background:#e4e4e7; }
     .thumb { width:100%; height:100%; object-fit:cover; display:block; }
     .soldout { position:absolute; inset:0; background:rgba(0,0,0,.62); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; }
-    .body { padding:10px 12px; display:flex; flex-direction:column; gap:4px; }
+    .body { padding:10px 12px; display:flex; flex-direction:column; gap:4px; flex:1; }
     .cat { font-size:11px; color:var(--muted); }
     .name { font-size:15px; font-weight:700; }
     .desc { font-size:12px; color:var(--muted); line-height:1.35; }
-    .price { margin-top:auto; padding-top:4px; font-size:14px; font-weight:700; }
+    .price { margin-top:auto; padding-top:6px; font-size:14px; font-weight:700; }
+    .empty { grid-column:1/-1; text-align:center; padding:40px 16px; color:var(--muted); font-size:14px; }
   </style>
 </head>
 <body>
   <header>
-    <h1 id="storeName">메뉴판</h1>
-    <div class="meta" id="storeHours">불러오는 중...</div>
+    <div>
+      <h1 id="storeName">메뉴판</h1>
+      <div class="meta" id="storeHours">불러오는 중...</div>
+      <div class="notice" id="storeNotice"></div>
+    </div>
+    <button class="refresh-btn" id="refreshBtn" type="button">새로고침</button>
   </header>
   <nav class="tabs" id="tabs"></nav>
   <main class="grid" id="grid"></main>
 
   <script>
-    const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR_ANON_KEY";
+    const SUPABASE_URL = "https://cemydsvpuejumcgdfdv.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Q9Yk_ImB_LAGOyNQ1HH_6Q_pF6c7d6a";
     const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` };
 
+    const params = new URLSearchParams(location.search);
+    const storeId = (params.get("store") || "default").trim() || "default";
+
     let allMenus = [];
+    let orderedCategories = [];
     let selectedCategory = "전체";
 
     const fmt = new Intl.NumberFormat("ko-KR");
 
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url, { headers, cache: "no-store" });
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status}${text ? `: ${text.slice(0, 120)}` : ""}`);
+      }
+      return res.json();
+    }
+
     async function loadData() {
-      const [storeRes, catRes, menuRes] = await Promise.all([
-        fetch(`${SUPABASE_URL}/rest/v1/store_settings?id=eq.default&select=*`, { headers }),
-        fetch(`${SUPABASE_URL}/rest/v1/category_settings?id=eq.default&select=*`, { headers }),
-        fetch(`${SUPABASE_URL}/rest/v1/menus?is_active=eq.true&order=sort_order.asc,name.asc`, { headers })
+      const encodedStore = encodeURIComponent(storeId);
+      const [stores, cats, menus] = await Promise.all([
+        fetchJson(`${SUPABASE_URL}/rest/v1/store_settings?id=eq.${encodedStore}&select=*`),
+        fetchJson(`${SUPABASE_URL}/rest/v1/category_settings?id=eq.${encodedStore}&select=*`),
+        fetchJson(`${SUPABASE_URL}/rest/v1/menus?is_active=eq.true&order=sort_order.asc,name.asc`)
       ]);
 
-      const stores = await storeRes.json();
-      if (stores[0]) {
-        document.title = `${stores[0].store_name} 메뉴판`;
-        document.getElementById("storeName").textContent = `${stores[0].store_name} 메뉴판`;
-        document.getElementById("storeHours").textContent = stores[0].hours || "";
+      const store = stores[0];
+      if (store) {
+        const title = `${store.store_name || "매장"} 메뉴판`;
+        document.title = title;
+        document.getElementById("storeName").textContent = title;
+        document.getElementById("storeHours").textContent = store.hours || "";
+        const noticeEl = document.getElementById("storeNotice");
+        if (store.notice) {
+          noticeEl.textContent = store.notice;
+          noticeEl.style.display = "block";
+        } else {
+          noticeEl.style.display = "none";
+        }
       }
 
-      const cats = await catRes.json();
-      const order = cats[0]?.categories || [];
+      const order = Array.isArray(cats[0]?.categories) ? cats[0].categories : [];
+      allMenus = Array.isArray(menus) ? menus : [];
 
-      allMenus = await menuRes.json();
       const menuCats = [...new Set(allMenus.map(m => (m.category || "").trim()).filter(Boolean))];
-      const orderedCats = [...order.filter(c => menuCats.includes(c)), ...menuCats.filter(c => !order.includes(c))];
+      orderedCategories = [
+        ...order.filter(c => menuCats.includes(c)),
+        ...menuCats.filter(c => !order.includes(c))
+      ];
 
-      renderTabs(["전체", ...orderedCats]);
+      if (selectedCategory !== "전체" && !orderedCategories.includes(selectedCategory)) {
+        selectedCategory = "전체";
+      }
+
+      renderTabs(["전체", ...orderedCategories]);
       renderMenus();
     }
 
@@ -74,6 +119,7 @@
       tabsEl.innerHTML = "";
       categories.forEach(cat => {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "tab" + (cat === selectedCategory ? " active" : "");
         btn.textContent = cat;
         btn.onclick = () => {
@@ -91,21 +137,39 @@
         ? allMenus
         : allMenus.filter(m => m.category === selectedCategory);
 
-      grid.innerHTML = items.map(item => `
-        <article class="card">
-          <div class="thumb-wrap">
-            ${item.image_url ? `<img class="thumb" src="${item.image_url}" alt="${item.name}" loading="lazy" />` : ""}
-            ${item.is_sold_out ? `<div class="soldout">품절</div>` : ""}
-          </div>
-          <div class="body">
-            <div class="cat">${item.category || ""}</div>
-            <div class="name">${item.name || ""}</div>
-            ${item.description ? `<div class="desc">${item.description}</div>` : ""}
-            <div class="price">${fmt.format(item.price || 0)}원</div>
-          </div>
-        </article>
-      `).join("");
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty">표시할 메뉴가 없습니다.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const name = escapeHtml(item.name || "");
+        const category = escapeHtml(item.category || "");
+        const desc = escapeHtml(item.description || "");
+        const imgUrl = item.image_url ? escapeHtml(item.image_url) : "";
+        return `
+          <article class="card">
+            <div class="thumb-wrap">
+              ${imgUrl ? `<img class="thumb" src="${imgUrl}" alt="${name}" loading="lazy" onerror="this.remove()" />` : ""}
+              ${item.is_sold_out ? `<div class="soldout">품절</div>` : ""}
+            </div>
+            <div class="body">
+              <div class="cat">${category}</div>
+              <div class="name">${name}</div>
+              ${desc ? `<div class="desc">${desc}</div>` : ""}
+              <div class="price">${fmt.format(Number(item.price) || 0)}원</div>
+            </div>
+          </article>
+        `;
+      }).join("");
     }
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      document.getElementById("storeHours").textContent = "새로고침 중...";
+      loadData().catch(err => {
+        document.getElementById("storeHours").textContent = "메뉴를 불러오지 못했습니다: " + err.message;
+      });
+    });
 
     loadData().catch(err => {
       document.getElementById("storeHours").textContent = "메뉴를 불러오지 못했습니다: " + err.message;
